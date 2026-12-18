@@ -1000,6 +1000,14 @@ class TargetPredictionEngineClassic(nn.Module):
                 )
             )
 
+        # label of the 9 latent tokens of a cell (itself and its 8 neighbors). Same order as
+        # neighbor offsets in target coords. 3D thus in adamw when training with muon
+        self.nbor_pos_embed = (
+            torch.nn.Parameter(torch.zeros(1, 9, self.cf.ae_global_dim_embed))
+            if cf.get("pred_nbor_pos_embed", False)
+            else None
+        )
+
         # fuse norms and elementwise ops of each block, dynamic since target counts vary
         if cf.get("compile_decoder", False):
             for block in self.tte:
@@ -1009,6 +1017,9 @@ class TargetPredictionEngineClassic(nn.Module):
         tc_tokens = output
         tcs_lens = output_lens
         tokens_stream = latent
+        if self.nbor_pos_embed is not None:
+            pos_embed = self.nbor_pos_embed.to(latent.dtype)
+            tokens_stream = (latent.unflatten(0, (-1, 9)) + pos_embed).flatten(0, 1)
         tokens_lens = latent_lens
         tcs_aux = coordinates
 

@@ -701,6 +701,9 @@ class Model(torch.nn.Module):
         def _reset_params(module):
             if isinstance(module, nn.Linear | nn.LayerNorm):
                 module.reset_parameters()
+            elif isinstance(module, TargetPredictionEngineClassic):
+                if module.nbor_pos_embed is not None:
+                    nn.init.zeros_(module.nbor_pos_embed)
             else:
                 pass
 

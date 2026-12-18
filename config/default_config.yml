@@ -54,6 +54,9 @@ pred_dyadic_dims: False
 pred_mlp_adaln: True
 # dropout in all decoder (target prediction engine) blocks; code default 0.1 when unset (older runs)
 pred_dropout_rate: 0.0
+# learned label on the 9 latent tokens a target point reads (own cell and 8 neighbors), so that decoder can
+# tell them apart. Adds a parameter, thus a run must use the setting it was trained with
+pred_nbor_pos_embed: False
 
 # number of steps offset applied to first target window; if set to zero and forecast_steps=0 then
 # one is training an auto-encoder
@@ -171,6 +174,8 @@ data_loading :
 
   num_workers: 12
   rng_seed: ???
+  # seed of fresh runs, null = new one from the clock. Set it to give runs of a comparison the same samples
+  fixed_rng_seed: null
   repeat_data_in_mini_epoch : False
 
   # pin GPU memory for faster transfer; it is possible that enabling memory_pinning with 
